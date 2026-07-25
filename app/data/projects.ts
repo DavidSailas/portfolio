@@ -43,9 +43,9 @@ export const projects: Project[] = [
   },
   {
     index: '03',
-    category: 'Academic',
+    category: 'Client Work',
     title: 'Thrifty',
-    description: 'E-commerce interface for apparel retail.',
+    description: 'E-commerce interface for apparel retail, built for a client.',
     tags: ['Java', 'MySQL'],
     codeUrl: 'https://github.com/bargamento142/Thrifty-Tshirt.git',
     date: '2026-05-01',
