@@ -72,4 +72,16 @@ export const projects: Project[] = [
     tags: ['Java', 'MySQL'],
     codeUrl: 'https://github.com/DavidSailas/Retail-store.git',
   },
+  {
+    index: '08',
+    category: 'Client Work',
+    title: 'Kitchen Steward Portfolio',
+    description:
+      'A responsive personal portfolio built for a hospitality client — a kitchen steward showcasing experience across the Philippines, Qatar, and Canada. Includes light/dark theming, a mobile navigation drawer, and a résumé download.',
+    tags: ['Next.js', 'TypeScript', 'CSS', 'Responsive Design'],
+    image: '/projects/steward-portfolio.png',
+    imagePosition: 'top',
+    codeUrl: 'https://github.com/DavidSailas/steward-portfolio.git',
+    liveUrl: 'https://brianromano.vercel.app',
+  },
 ];
