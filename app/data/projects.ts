@@ -9,10 +9,9 @@ export interface Project {
   codeUrl?: string;
   liveUrl?: string;
   /**
-   * When this project was last worked on, format: 'YYYY-MM'.
+   * When this project was last worked on, format: 'YYYY-MM-DD'.
    * Used to sort projects (newest first) and to show the "Recently
-   * Updated" badge on cards. ⚠️ Please double-check/adjust these to
-   * the real dates — they're placeholders based on your original list order.
+   * Updated" badge on cards.
    */
   date: string;
 }
@@ -20,17 +19,6 @@ export interface Project {
 export const projects: Project[] = [
   {
     index: '01',
-    category: 'Featured',
-    title: 'ITKonek V2',
-    description: 'A personal iteration of the ITKonek mobile platform, featuring improved architecture and UI/UX.',
-    tags: ['React Native', 'Expo', 'Supabase', 'Firebase'],
-    image: '/projects/itkonek-v2.png',
-    imagePosition: 'center',
-    codeUrl: 'https://github.com/DavidSailas/ITKonek-v2.git',
-    date: '2025-06',
-  },
-  {
-    index: '02',
     category: 'Client Work',
     title: 'Kitchen Steward Portfolio',
     description:
@@ -40,18 +28,27 @@ export const projects: Project[] = [
     imagePosition: 'top',
     codeUrl: 'https://github.com/DavidSailas/steward-portfolio.git',
     liveUrl: 'https://brianromano.vercel.app',
-    date: '2025-04',
+    date: '2026-07-25',
+  },
+  {
+    index: '02',
+    category: 'Featured',
+    title: 'ITKonek V2',
+    description: 'A personal iteration of the ITKonek mobile platform, featuring improved architecture and UI/UX.',
+    tags: ['React Native', 'Expo', 'Supabase', 'Firebase'],
+    image: '/projects/itkonek-v2.png',
+    imagePosition: 'center',
+    codeUrl: 'https://github.com/DavidSailas/ITKonek-v2.git',
+    date: '2026-07-20',
   },
   {
     index: '03',
-    category: 'Internship',
-    title: 'LGSA',
-    description: 'Customized educational management system built for Lamb of God Special Education Academy.',
-    tags: ['React', 'JavaScript'],
-    image: '/projects/lgsa.png',
-    codeUrl: 'https://github.com/DavidSailas/LOGSEA.git',
-    liveUrl: 'https://logsea.vercel.app',
-    date: '2024-11',
+    category: 'Academic',
+    title: 'Thrifty',
+    description: 'E-commerce interface for apparel retail.',
+    tags: ['Java', 'MySQL'],
+    codeUrl: 'https://github.com/bargamento142/Thrifty-Tshirt.git',
+    date: '2026-05-01',
   },
   {
     index: '04',
@@ -61,34 +58,36 @@ export const projects: Project[] = [
     tags: ['Expo', 'Firebase'],
     image: '/projects/itkonek.png',
     codeUrl: 'https://github.com/DavidSailas/ITKonek.git',
-    date: '2024-09',
+    date: '2026-04-14',
   },
   {
     index: '05',
+    category: 'Internship',
+    title: 'LGSA',
+    description: 'Customized educational management system built for Lamb of God Special Education Academy.',
+    tags: ['React', 'JavaScript'],
+    image: '/projects/lgsa.png',
+    codeUrl: 'https://github.com/DavidSailas/LOGSEA.git',
+    liveUrl: 'https://logsea.vercel.app',
+    date: '2026-04-10',
+  },
+  {
+    index: '06',
     category: 'Capstone',
     title: 'SGRMS',
     description: 'School Guidance Record Management System — a robust solution for automating student record tracking.',
     tags: ['PHP', 'Laravel', 'MySQL'],
     codeUrl: 'https://github.com/cjabendan/School-Guidance-Record-Management-System-SGRMS-.git',
-    date: '2024-06',
+    date: '2026-03-25',
   },
   {
-    index: '06',
+    index: '07',
     category: 'Academic',
     title: 'BTT',
     description: 'Bank Transaction Tracker — a Java-based financial monitoring tool.',
     tags: ['Java', 'MySQL'],
     codeUrl: 'https://github.com/DavidSailas/Bank-Transaction-Tracker.git',
-    date: '2023-11',
-  },
-  {
-    index: '07',
-    category: 'Academic',
-    title: 'Thrifty',
-    description: 'E-commerce interface for apparel retail.',
-    tags: ['Java', 'MySQL'],
-    codeUrl: 'https://github.com/bargamento142/Thrifty-Tshirt.git',
-    date: '2023-09',
+    date: '2024-07-25',
   },
   {
     index: '08',
@@ -97,6 +96,6 @@ export const projects: Project[] = [
     description: 'Integrated sales and inventory management system.',
     tags: ['Java', 'MySQL'],
     codeUrl: 'https://github.com/DavidSailas/Retail-store.git',
-    date: '2023-08',
+    date: '2024-07-20',
   },
 ];

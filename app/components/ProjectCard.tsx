@@ -16,21 +16,22 @@ interface ProjectProps {
   date: string;
 }
 
-const RECENT_WINDOW_MONTHS = 3;
+const RECENT_WINDOW_DAYS = 30;
+
+function parseDate(dateStr: string): Date {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  return new Date(year, (month ?? 1) - 1, day ?? 1);
+}
 
 function formatDate(dateStr: string): string {
-  const [year, month] = dateStr.split('-').map(Number);
-  const d = new Date(year, (month ?? 1) - 1);
-  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  return parseDate(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function isRecent(dateStr: string): boolean {
-  const [year, month] = dateStr.split('-').map(Number);
-  const projectDate = new Date(year, (month ?? 1) - 1);
+  const projectDate = parseDate(dateStr);
   const now = new Date();
-  const monthsDiff =
-    (now.getFullYear() - projectDate.getFullYear()) * 12 + (now.getMonth() - projectDate.getMonth());
-  return monthsDiff >= 0 && monthsDiff <= RECENT_WINDOW_MONTHS;
+  const daysDiff = Math.round((now.getTime() - projectDate.getTime()) / (1000 * 60 * 60 * 24));
+  return daysDiff >= 0 && daysDiff <= RECENT_WINDOW_DAYS;
 }
 
 export default function ProjectCard({
@@ -58,10 +59,7 @@ export default function ProjectCard({
       {/* Recently Updated ribbon */}
       {recent && (
         <span className="absolute top-3 right-3 z-10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-accent bg-ink/80 backdrop-blur-sm border border-accent/40 rounded-full px-2.5 py-1">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent" />
-          </span>
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
           Recently Updated
         </span>
       )}
