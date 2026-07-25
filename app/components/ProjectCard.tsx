@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Code2, ExternalLink, Braces } from 'lucide-react';
+import { Code2, ExternalLink, Braces, Clock } from 'lucide-react';
 
 interface ProjectProps {
   index: string;
@@ -13,6 +13,24 @@ interface ProjectProps {
   imagePosition?: 'top' | 'center' | 'bottom';
   codeUrl?: string;
   liveUrl?: string;
+  date: string;
+}
+
+const RECENT_WINDOW_MONTHS = 3;
+
+function formatDate(dateStr: string): string {
+  const [year, month] = dateStr.split('-').map(Number);
+  const d = new Date(year, (month ?? 1) - 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function isRecent(dateStr: string): boolean {
+  const [year, month] = dateStr.split('-').map(Number);
+  const projectDate = new Date(year, (month ?? 1) - 1);
+  const now = new Date();
+  const monthsDiff =
+    (now.getFullYear() - projectDate.getFullYear()) * 12 + (now.getMonth() - projectDate.getMonth());
+  return monthsDiff >= 0 && monthsDiff <= RECENT_WINDOW_MONTHS;
 }
 
 export default function ProjectCard({
@@ -25,16 +43,29 @@ export default function ProjectCard({
   imagePosition = 'top',
   codeUrl,
   liveUrl,
+  date,
 }: ProjectProps) {
   const [imgError, setImgError] = useState(false);
   const showImage = Boolean(image) && !imgError;
   const hasLinks = Boolean(codeUrl) || Boolean(liveUrl);
+  const recent = isRecent(date);
 
   const objectPositionClass =
     imagePosition === 'center' ? 'object-center' : imagePosition === 'bottom' ? 'object-bottom' : 'object-top';
 
   return (
-    <div className="group flex flex-col border border-line rounded-2xl overflow-hidden bg-panel/50 hover:bg-panel transition-colors duration-300 hover:border-accent/40">
+    <div className="group relative flex flex-col border border-line rounded-2xl overflow-hidden bg-panel/50 hover:bg-panel transition-colors duration-300 hover:border-accent/40">
+      {/* Recently Updated ribbon */}
+      {recent && (
+        <span className="absolute top-3 right-3 z-10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-accent bg-ink/80 backdrop-blur-sm border border-accent/40 rounded-full px-2.5 py-1">
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent" />
+          </span>
+          Recently Updated
+        </span>
+      )}
+
       {/* Image / placeholder */}
       <div className="relative h-56 md:h-60 w-full overflow-hidden border-b border-line bg-panel">
         {showImage ? (
@@ -74,9 +105,14 @@ export default function ProjectCard({
 
       {/* Body */}
       <div className="flex flex-col flex-1 p-6">
-        <div className="flex items-start justify-between mb-3">
+        <div className="flex items-start justify-between mb-1.5">
           <h3 className="font-display text-xl font-semibold text-off tracking-tight">{title}</h3>
           <span className="font-mono text-xs text-faint shrink-0 ml-3">{index}</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 mb-4 text-faint">
+          <Clock size={12} />
+          <span className="font-mono text-[11px] uppercase tracking-wide">{formatDate(date)}</span>
         </div>
 
         <p className="text-muted leading-relaxed mb-6 flex-1">{description}</p>
