@@ -20,6 +20,19 @@ export const projects: Project[] = [
   {
     index: '01',
     category: 'Client Work',
+    title: 'Commis Portfolio',
+    description:
+      'A culinary-themed personal portfolio built for a client — a Commis I chef showcasing hot & cold kitchen, pastry, and food safety experience. Styled as a kitchen order-ticket / KDS board, with a photo gallery of plated dishes, light/dark theming, and a mobile navigation drawer.',
+    tags: ['Next.js', 'TypeScript', 'CSS', 'Responsive Design'],
+    image: '/projects/commis-portfolio.png',
+    imagePosition: 'top',
+    codeUrl: 'https://github.com/DavidSailas/commis-portfolio.git',
+    liveUrl: 'https://lovelyromano.vercel.app',
+    date: '2026-07-27',
+  },
+  {
+    index: '02',
+    category: 'Client Work',
     title: 'Kitchen Steward Portfolio',
     description:
       'A responsive personal portfolio built for a hospitality client — a kitchen steward showcasing experience across the Philippines, Qatar, and Canada. Includes light/dark theming, a mobile navigation drawer, and a résumé download.',
@@ -31,7 +44,7 @@ export const projects: Project[] = [
     date: '2026-07-25',
   },
   {
-    index: '02',
+    index: '03',
     category: 'Featured',
     title: 'ITKonek V2',
     description: 'A personal iteration of the ITKonek mobile platform, featuring improved architecture and UI/UX.',
@@ -42,7 +55,7 @@ export const projects: Project[] = [
     date: '2026-07-20',
   },
   {
-    index: '03',
+    index: '04',
     category: 'Client Work',
     title: 'Thrifty',
     description: 'E-commerce interface for apparel retail, built for a client.',
@@ -51,7 +64,7 @@ export const projects: Project[] = [
     date: '2026-05-01',
   },
   {
-    index: '04',
+    index: '05',
     category: 'Internship',
     title: 'ITKonek',
     description: 'Mobile platform for booking IT services developed during internship.',
@@ -61,7 +74,7 @@ export const projects: Project[] = [
     date: '2026-04-14',
   },
   {
-    index: '05',
+    index: '06',
     category: 'Internship',
     title: 'LGSA',
     description: 'Customized educational management system built for Lamb of God Special Education Academy.',
@@ -72,7 +85,7 @@ export const projects: Project[] = [
     date: '2026-04-10',
   },
   {
-    index: '06',
+    index: '07',
     category: 'Capstone',
     title: 'SGRMS',
     description: 'School Guidance Record Management System — a robust solution for automating student record tracking.',
@@ -81,7 +94,7 @@ export const projects: Project[] = [
     date: '2026-03-25',
   },
   {
-    index: '07',
+    index: '08',
     category: 'Academic',
     title: 'BTT',
     description: 'Bank Transaction Tracker — a Java-based financial monitoring tool.',
@@ -90,7 +103,7 @@ export const projects: Project[] = [
     date: '2024-07-25',
   },
   {
-    index: '08',
+    index: '09',
     category: 'Academic',
     title: 'Retail-Store',
     description: 'Integrated sales and inventory management system.',
