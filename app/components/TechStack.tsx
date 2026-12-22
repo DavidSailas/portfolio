@@ -1,45 +1,42 @@
-'use client';
+import Reveal from './Reveal';
+import SectionHeading from './SectionHeading';
 
-const techs = [
-  { name: 'React', level: 85 },
-  { name: 'Next.js', level: 80 },
-  { name: 'TypeScript', level: 78 },
-  { name: 'Node.js', level: 76 },
-  { name: 'PHP', level: 70 },
-  { name: 'Laravel', level: 68 },
-  { name: 'MySQL', level: 75 },
-  { name: 'Git', level: 82 },
+const groups = [
+  { title: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'Tailwind CSS'] },
+  { title: 'Backend', items: ['Node.js', 'PHP', 'Laravel', 'Java'] },
+  { title: 'Mobile', items: ['React Native', 'Expo'] },
+  { title: 'Data & Cloud', items: ['MySQL', 'Supabase', 'Firebase'] },
+  { title: 'Tools & Deployment', items: ['Git', 'GitHub', 'VS Code', 'Laravel Herd', 'cPanel'] },
 ];
 
 export default function TechStack() {
   return (
-    <section id="stack" className="py-24 md:py-32 border-t border-line">
-      <div className="flex items-end justify-between mb-14 flex-wrap gap-4">
-        <div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">05 — Stack</span>
-          <h2 className="font-display text-3xl md:text-4xl font-semibold text-off mt-3">
-            Tools &amp; technologies
-          </h2>
-        </div>
-        <p className="font-mono text-xs text-faint max-w-xs leading-relaxed">
-          What I reach for day to day, roughly ranked by hands-on experience.
-        </p>
-      </div>
+    <section id="stack" className="py-24 md:py-32 border-t border-line scroll-mt-20">
+      <SectionHeading
+        eyebrow="Stack"
+        title="Tools &amp; technologies"
+        description="The languages, frameworks, and tools I use to build and ship projects."
+      />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10">
-        {techs.map((tech, i) => (
-          <div key={tech.name} className="group">
-            <div className="flex items-baseline justify-between mb-3">
-              <h3 className="font-display text-off font-medium tracking-tight">{tech.name}</h3>
-              <span className="font-mono text-[10px] text-faint">{String(i + 1).padStart(2, '0')}</span>
-            </div>
-            <div className="w-full bg-panel h-[3px] rounded-full overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-accent to-accent-2 transition-all duration-700 group-hover:brightness-125"
-                style={{ width: `${tech.level}%` }}
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {groups.map((group, i) => (
+          <Reveal
+            key={group.title}
+            delay={(i % 3) * 0.08}
+            className="border border-line rounded-2xl p-6 bg-panel/40 hover:border-accent/40 transition-colors"
+          >
+            <h3 className="text-sm font-semibold text-off mb-4">{group.title}</h3>
+            <ul className="flex flex-wrap gap-2">
+              {group.items.map((item) => (
+                <li
+                  key={item}
+                  className="px-3 py-1.5 border border-line rounded-full text-sm text-off bg-ink/40"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         ))}
       </div>
     </section>

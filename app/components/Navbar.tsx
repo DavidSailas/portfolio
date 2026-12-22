@@ -1,21 +1,43 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Phone, Menu as MenuIcon, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { FileText, Menu as MenuIcon, X } from 'lucide-react';
 
 const links = [
   { href: '/#about', label: 'About' },
+  { href: '/#projects', label: 'Projects' },
   { href: '/#experience', label: 'Experience' },
+  { href: '/#stack', label: 'Stack' },
   { href: '/#education', label: 'Education' },
   { href: '/#certificates', label: 'Certificates' },
-  { href: '/#stack', label: 'Stack' },
-  { href: '/#projects', label: 'Projects' },
   { href: '/#contact', label: 'Contact' },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState('');
+
+  // Highlight the nav link for the section currently in view (home page only).
+  useEffect(() => {
+    const ids = links.map((l) => l.href.replace('/#', ''));
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let hideTimer: ReturnType<typeof setTimeout>;
@@ -51,7 +73,10 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <nav
+    <motion.nav
+      initial={{ y: -24, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled || menuOpen ? 'bg-ink/85 backdrop-blur-md border-b border-line py-4' : 'bg-transparent py-6'
       }`}
@@ -69,21 +94,38 @@ export default function Navbar() {
           David<span className="text-accent">.</span>Villondo
         </a>
 
-        <div className="hidden lg:flex items-center justify-center gap-x-7 gap-y-2 flex-wrap font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className="hover:text-off transition-colors whitespace-nowrap">
-              {l.label}
-            </a>
-          ))}
+        <div className="hidden lg:flex items-center justify-center gap-x-7 gap-y-2 flex-wrap text-sm font-medium text-muted">
+          {links.map((l) => {
+            const isActive = active === l.href.replace('/#', '');
+            return (
+              <a
+                key={l.href}
+                href={l.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`relative whitespace-nowrap pb-1 transition-colors ${isActive ? 'text-off' : 'hover:text-off'}`}
+              >
+                {l.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute inset-x-0 -bottom-0.5 h-px bg-accent"
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                )}
+              </a>
+            );
+          })}
         </div>
 
         <div className="flex items-center justify-end gap-3">
           <a
-            href="tel:+639938507294"
-            className="hidden lg:inline-flex items-center gap-2 font-mono text-[11px] tracking-widest text-muted hover:text-off transition-colors whitespace-nowrap"
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-full border border-line text-sm font-medium text-off hover:border-accent/60 hover:bg-white/5 transition-colors whitespace-nowrap"
           >
-            <Phone size={13} strokeWidth={1.75} />
-            +63 993 850 7294
+            <FileText size={13} strokeWidth={1.75} />
+            Résumé
           </a>
 
           {/* Mobile menu toggle */}
@@ -102,30 +144,34 @@ export default function Navbar() {
       {/* Mobile menu panel */}
       <div
         className={`lg:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out ${
-          menuOpen ? 'max-h-[26rem] opacity-100' : 'max-h-0 opacity-0'
+          menuOpen ? 'max-h-[34rem] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="px-6 pt-4 pb-6 border-t border-line flex flex-col gap-1 font-mono text-sm uppercase tracking-widest">
+        <div className="px-6 pt-4 pb-6 border-t border-line flex flex-col gap-1 text-base font-medium">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
               onClick={() => setMenuOpen(false)}
-              className="py-3 border-b border-line/60 text-muted hover:text-off transition-colors"
+              className={`py-3 border-b border-line/60 transition-colors ${
+                active === l.href.replace('/#', '') ? 'text-off' : 'text-muted hover:text-off'
+              }`}
             >
               {l.label}
             </a>
           ))}
           <a
-            href="tel:+639938507294"
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-2 py-4 text-off"
           >
-            <Phone size={14} strokeWidth={1.75} />
-            +63 993 850 7294
+            <FileText size={14} strokeWidth={1.75} />
+            Résumé
           </a>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }

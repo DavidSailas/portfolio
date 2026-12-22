@@ -2,34 +2,41 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import ProjectGrid from '../components/ProjectGrid';
+import SectionHeading from '../components/SectionHeading';
+import { getProjects } from '../lib/content';
 
-export default function ProjectsPage() {
+// Re-read the database at most once a minute (saving in /admin refreshes it instantly).
+export const revalidate = 60;
+
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   return (
-    <main className="bg-ink text-off min-h-screen">
+    <main id="main" className="min-h-screen bg-ink text-off">
       <Navbar />
 
-      <div className="max-w-6xl mx-auto px-6 md:px-8 py-24 md:py-32">
+      <div className="mx-auto max-w-6xl px-6 py-28 md:px-8 md:py-36">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-accent transition-colors mb-10"
+          className="group mb-10 inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-off"
         >
-          <ArrowLeft size={14} />
-          Back to Home
+          <ArrowLeft size={15} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+          Back to home
         </Link>
 
-        <div className="mb-12">
-          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">
-            Projects
-          </span>
-          <h1 className="font-display text-3xl md:text-5xl font-semibold text-off mt-3">
-            All Projects
-          </h1>
-          <p className="text-muted mt-4 max-w-xl leading-relaxed">
-            A complete collection of my work — academic, internship, and personal projects.
-          </p>
-        </div>
+        <SectionHeading
+          as="h1"
+          eyebrow="Portfolio"
+          title="All projects"
+          description="Systems I have built for companies and clients, plus internship, capstone, and academic work. Filter by category to narrow it down."
+          action={
+            <p className="text-sm text-muted">
+              {projects.length} project{projects.length === 1 ? '' : 's'}
+            </p>
+          }
+        />
 
-        <ProjectGrid />
+        <ProjectGrid projects={projects} showFilters />
       </div>
     </main>
   );

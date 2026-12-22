@@ -1,0 +1,55 @@
+-- Reference only: the admin creates these tables automatically the first time you
+-- open /admin. Run this by hand (phpMyAdmin -> SQL) only if you prefer to.
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_login_at TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY uniq_admin_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS images (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  mime VARCHAR(50) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gallery_photos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  image_id INT UNSIGNED NULL,
+  image_url VARCHAR(500) NULL,
+  caption VARCHAR(200) NOT NULL DEFAULT '',
+  alt VARCHAR(200) NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_gallery_order (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS projects (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  description TEXT NOT NULL,
+  category VARCHAR(60) NOT NULL,
+  tags TEXT NULL,
+  image_id INT UNSIGNED NULL,
+  image_url VARCHAR(500) NULL,
+  image_position VARCHAR(10) NOT NULL DEFAULT 'top',
+  role VARCHAR(120) NULL,
+  code_url VARCHAR(500) NULL,
+  live_url VARCHAR(500) NULL,
+  project_date DATE NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_projects_date (project_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS testimonials (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  quote TEXT NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  title VARCHAR(160) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

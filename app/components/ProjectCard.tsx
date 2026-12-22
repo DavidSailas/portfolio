@@ -1,22 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { Code2, ExternalLink, Braces, Clock } from 'lucide-react';
-
-interface ProjectProps {
-  index: string;
-  category: string;
-  title: string;
-  description: string;
-  tags: string[];
-  image?: string;
-  imagePosition?: 'top' | 'center' | 'bottom';
-  codeUrl?: string;
-  liveUrl?: string;
-  date: string;
-}
-
-const RECENT_WINDOW_DAYS = 30;
+import { useState, type MouseEvent } from 'react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Braces, Code2 } from 'lucide-react';
+import type { PublicProject } from '../data/projects';
+import StatusBadge from './StatusBadge';
 
 function parseDate(dateStr: string): Date {
   const [year, month, day] = dateStr.split('-').map(Number);
@@ -24,133 +12,180 @@ function parseDate(dateStr: string): Date {
 }
 
 function formatDate(dateStr: string): string {
-  return parseDate(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return parseDate(dateStr).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-function isRecent(dateStr: string): boolean {
-  const projectDate = parseDate(dateStr);
-  const now = new Date();
-  const daysDiff = Math.round((now.getTime() - projectDate.getTime()) / (1000 * 60 * 60 * 24));
-  return daysDiff >= 0 && daysDiff <= RECENT_WINDOW_DAYS;
+function hostOf(url?: string): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).host;
+  } catch {
+    return null;
+  }
+}
+
+function initials(title: string): string {
+  return title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
+}
+
+const positionClass = { top: 'object-top', center: 'object-center', bottom: 'object-bottom' } as const;
+
+interface ProjectCardProps extends PublicProject {
+  /** Large horizontal layout, used for the newest project. */
+  featured?: boolean;
 }
 
 export default function ProjectCard({
-  index,
+  slug,
   category,
   title,
   description,
   tags,
   image,
   imagePosition = 'top',
+  role,
   codeUrl,
   liveUrl,
+  status,
   date,
-}: ProjectProps) {
+  featured = false,
+}: ProjectCardProps) {
   const [imgError, setImgError] = useState(false);
   const showImage = Boolean(image) && !imgError;
-  const hasLinks = Boolean(codeUrl) || Boolean(liveUrl);
-  const recent = isRecent(date);
+  const host = hostOf(liveUrl);
 
-  const objectPositionClass =
-    imagePosition === 'center' ? 'object-center' : imagePosition === 'bottom' ? 'object-bottom' : 'object-top';
+  // The soft light that follows the cursor across the card.
+  const trackPointer = (e: MouseEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`);
+  };
 
   return (
-    <div className="group relative flex flex-col border border-line rounded-2xl overflow-hidden bg-panel/50 hover:bg-panel transition-colors duration-300 hover:border-accent/40">
-      {/* Recently Updated ribbon */}
-      {recent && (
-        <span className="absolute top-3 right-3 z-10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-accent bg-ink/80 backdrop-blur-sm border border-accent/40 rounded-full px-2.5 py-1">
-          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-          Recently Updated
-        </span>
-      )}
+    <article
+      onMouseMove={trackPointer}
+      className={`group relative h-full overflow-hidden rounded-2xl border border-line bg-panel/60 transition-[transform,border-color,box-shadow] duration-300 focus-within:border-accent/50 hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_24px_50px_-28px_rgba(79,157,255,0.45)] ${
+        featured ? 'md:grid md:grid-cols-[1.3fr_1fr]' : 'flex flex-col'
+      }`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{ background: 'radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(79,157,255,0.12), transparent 60%)' }}
+      />
 
-      {/* Image / placeholder */}
-      <div className="relative h-56 md:h-60 w-full overflow-hidden border-b border-line bg-panel">
-        {showImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={image}
-            alt={title}
-            onError={() => setImgError(true)}
-            className={`w-full h-full object-cover ${objectPositionClass} group-hover:scale-105 transition-transform duration-500`}
-          />
-        ) : (
-          <div className="relative w-full h-full bg-gradient-to-br from-panel via-ink to-panel flex flex-col items-center justify-center gap-3">
-            <div
-              className="absolute inset-0 opacity-40"
-              style={{
-                backgroundImage:
-                  'linear-gradient(135deg, rgba(79,157,255,0.08) 25%, transparent 25%, transparent 50%, rgba(79,157,255,0.08) 50%, rgba(79,157,255,0.08) 75%, transparent 75%, transparent)',
-                backgroundSize: '24px 24px',
-              }}
-            />
-            <Braces size={26} className="relative text-accent/50" strokeWidth={1.5} />
-            <span className="relative font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
-              Preview coming soon
-            </span>
+      {/* Screenshot in a browser frame */}
+      <div className={`relative ${featured ? 'p-4 md:p-5' : 'p-3 pb-0'}`}>
+        <div className="overflow-hidden rounded-xl border border-line bg-ink">
+          <div className="flex h-7 items-center gap-1.5 border-b border-line bg-white/[0.03] px-3">
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="h-2 w-2 rounded-full bg-white/15" />
+            <span className="ml-3 truncate text-[11px] text-faint">{host ?? title}</span>
           </div>
-        )}
 
-        {/* consistent scrim so the badge stays legible over any screenshot */}
-        {showImage && (
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/85 via-ink/20 to-transparent pointer-events-none" />
-        )}
-
-        <span className="absolute top-3 left-3 font-mono text-[10px] uppercase tracking-widest text-off bg-ink/70 backdrop-blur-sm border border-line rounded-full px-2.5 py-1">
-          {category}
-        </span>
-      </div>
-
-      {/* Body */}
-      <div className="flex flex-col flex-1 p-6">
-        <div className="flex items-start justify-between mb-1.5">
-          <h3 className="font-display text-xl font-semibold text-off tracking-tight">{title}</h3>
-          <span className="font-mono text-xs text-faint shrink-0 ml-3">{index}</span>
-        </div>
-
-        <div className="flex items-center gap-1.5 mb-4 text-faint">
-          <Clock size={12} />
-          <span className="font-mono text-[11px] uppercase tracking-wide">{formatDate(date)}</span>
-        </div>
-
-        <p className="text-muted leading-relaxed mb-6 flex-1">{description}</p>
-
-        <div className="flex gap-2 mb-6 flex-wrap">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-2.5 py-1 border border-line text-faint text-[11px] font-mono uppercase tracking-wide rounded-full"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        {hasLinks && (
-          <div className="flex gap-5 pt-5 border-t border-line font-mono text-xs uppercase tracking-widest">
-            {codeUrl && (
-              <a
-                href={codeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-muted hover:text-off transition-colors"
-              >
-                <Code2 size={14} /> Code
-              </a>
-            )}
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-muted hover:text-off transition-colors"
-              >
-                <ExternalLink size={14} /> Live
-              </a>
+          <div className="relative aspect-[16/10] overflow-hidden">
+            {showImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={image}
+                alt={`${title} screenshot`}
+                loading="lazy"
+                onError={() => setImgError(true)}
+                className={`h-full w-full object-cover ${positionClass[imagePosition]} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
+              />
+            ) : (
+              <div className="relative flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-panel via-ink to-panel">
+                <div
+                  className="absolute inset-0 opacity-40"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(135deg, rgba(79,157,255,0.08) 25%, transparent 25%, transparent 50%, rgba(79,157,255,0.08) 50%, rgba(79,157,255,0.08) 75%, transparent 75%, transparent)',
+                    backgroundSize: '24px 24px',
+                  }}
+                />
+                <span className="relative font-display text-5xl font-semibold tracking-tight text-off/15">{initials(title)}</span>
+                <Braces size={18} className="relative mt-2 text-accent/40" strokeWidth={1.5} />
+              </div>
             )}
           </div>
-        )}
+        </div>
+
+        <StatusBadge
+          status={status}
+          className={`absolute z-10 bg-ink/85! backdrop-blur-sm ${featured ? 'right-8 top-12 md:right-9' : 'right-6 top-12'}`}
+        />
       </div>
-    </div>
+
+      {/* Details */}
+      <div className={`flex flex-1 flex-col ${featured ? 'p-6 md:justify-center md:p-10' : 'p-6 pt-5'}`}>
+        <div className="mb-3 flex items-center justify-between gap-3 text-xs">
+          <span className="font-medium text-accent-2">{featured ? `Featured · ${category}` : category}</span>
+          <span className="tabular-nums text-faint">{formatDate(date)}</span>
+        </div>
+
+        <h3 className={`font-display font-semibold tracking-tight text-off ${featured ? 'text-2xl md:text-3xl' : 'text-xl'}`}>
+          {/* The whole card is clickable through this link */}
+          <Link href={`/projects/${slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+            {title}
+          </Link>
+        </h3>
+        {role && <p className="mt-1 text-sm text-muted">{role}</p>}
+
+        <p className={`mt-3 flex-1 leading-relaxed text-muted ${featured ? 'text-base md:flex-none' : 'text-[15px]'}`}>{description}</p>
+
+        {tags.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-1.5">
+            {tags.map((tag) => (
+              <li key={tag} className="rounded-md border border-line bg-white/[0.03] px-2 py-1 text-xs text-muted">
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-off transition-colors group-hover:text-accent-2">
+            View details
+            <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
+          </span>
+
+          {(liveUrl || codeUrl) && (
+            <div className="relative z-10 flex items-center gap-2">
+              {liveUrl && (
+                <a
+                  href={liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open the live site of ${title}`}
+                  title="Live site"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-muted transition-colors hover:border-white/25 hover:text-off"
+                >
+                  Live <ArrowUpRight size={14} />
+                </a>
+              )}
+              {codeUrl && (
+                <a
+                  href={codeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open the source code of ${title}`}
+                  title="Source code"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:border-white/25 hover:text-off"
+                >
+                  <Code2 size={15} />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
